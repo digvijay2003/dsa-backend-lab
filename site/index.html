@@ -92,7 +92,7 @@
       }
 
       tbody.innerHTML = filtered.map(it => {
-        const ghUrl = `https://github.com/${repo}/tree/main/${it.repo_path}`;
+        const ghUrl = `https://github.com/${repo}/blob/main/${it.repo_path}`;
         const probLink = it.problem_url ? `<a href="${esc(it.problem_url)}" target="_blank" rel="noopener">Problem</a> · ` : "";
         return `<tr>
           <td>${esc(it.date)}</td>

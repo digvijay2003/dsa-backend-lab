@@ -1,6 +1,17 @@
 {
   "repo": "digvijay2003/dsa-backend-lab",
-  "generated_at": "2026-12-19T20:55:23.976410+00:00",
-  "count": 0,
-  "items": []
+  "generated_at": "2026-12-19T21:39:38.407213+00:00",
+  "count": 1,
+  "items": [
+    {
+      "title": "Subarray Sum Equals K",
+      "track": "dsa",
+      "topic": "Arrays & Hashing",
+      "difficulty": "moderate",
+      "date": "2026-12-20",
+      "language": "py",
+      "problem_url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+      "repo_path": "dsa/subarray_sum_equals_k.py"
+    }
+  ]
 }
