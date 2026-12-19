@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA & Scalable Backend Lab</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 2rem 1.25rem; }
+    h1 { margin: 0 0 .35rem; font-size: 1.75rem; }
+    .sub { color: var(--muted); margin: 0 0 1.5rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: .9rem 1rem; }
+    .stat .num { font-size: 1.5rem; font-weight: 700; }
+    .stat .lbl { color: var(--muted); font-size: .85rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.25rem; }
+    select, input { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: .5rem .75rem; font-size: .9rem; }
+    input { flex: 1; min-width: 200px; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: .75rem .9rem; border-bottom: 1px solid var(--border); font-size: .9rem; }
+    th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    tr:last-child td { border-bottom: none; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge { display:inline-block; padding:.15rem .5rem; border-radius:999px; font-size:.75rem; font-weight:600; text-transform:capitalize; }
+    .easy { background:#1f3d2b; color:#56d364; }
+    .moderate { background:#3d2f14; color:#e3b341; }
+    .hard { background:#3d1f1f; color:#f85149; }
+    .extreme { background:#321b47; color:#d2a8ff; }
+    .empty { text-align:center; padding: 2rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>DSA &amp; Scalable Backend Lab</h1>
+    <p class="sub">Daily engineering log of algorithms, backend systems problems, and architecture deep dives.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="s-total">0</div><div class="lbl">Total Solved</div></div>
+      <div class="stat"><div class="num" id="s-dsa">0</div><div class="lbl">DSA</div></div>
+      <div class="stat"><div class="num" id="s-backend">0</div><div class="lbl">Backend</div></div>
+      <div class="stat"><div class="num" id="s-sd">0</div><div class="lbl">System Design</div></div>
+    </div>
+
+    <div class="controls">
+      <select id="f-track">
+        <option value="all">All Tracks</option>
+        <option value="dsa">DSA</option>
+        <option value="backend">Backend</option>
+        <option value="system-design">System Design</option>
+      </select>
+      <select id="f-diff">
+        <option value="all">All Difficulties</option>
+        <option value="easy">Easy</option>
+        <option value="moderate">Moderate</option>
+        <option value="hard">Hard</option>
+        <option value="extreme">Extreme</option>
+      </select>
+      <input id="f-search" type="search" placeholder="Search title or topic..." />
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Problem</th><th>Track</th><th>Topic</th><th>Difficulty</th><th>Links</th></tr>
+      </thead>
+      <tbody id="rows"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+    </table>
+  </div>
+
+  <script>
+    let repo = "digvijay2003/dsa-backend-lab";
+    let items = [];
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function render() {
+      const track = document.getElementById("f-track").value;
+      const diff = document.getElementById("f-diff").value;
+      const q = document.getElementById("f-search").value.trim().toLowerCase();
+
+      const filtered = items.filter(it =>
+        (track === "all" || it.track === track) &&
+        (diff === "all" || it.difficulty === diff) &&
+        (!q || it.title.toLowerCase().includes(q) || it.topic.toLowerCase().includes(q))
+      );
+
+      const tbody = document.getElementById("rows");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">No matching entries yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(it => {
+        const ghUrl = `https://github.com/${repo}/tree/main/${it.repo_path}`;
+        const probLink = it.problem_url ? `<a href="${esc(it.problem_url)}" target="_blank" rel="noopener">Problem</a> · ` : "";
+        return `<tr>
+          <td>${esc(it.date)}</td>
+          <td><strong>${esc(it.title)}</strong></td>
+          <td>${esc(it.track)}</td>
+          <td>${esc(it.topic)}</td>
+          <td><span class="badge ${esc(it.difficulty)}">${esc(it.difficulty)}</span></td>
+          <td>${probLink}<a href="${esc(ghUrl)}" target="_blank" rel="noopener">Code &amp; Notes</a></td>
+        </tr>`;
+      }).join("");
+    }
+
+    fetch("./data.json")
+      .then(r => r.json())
+      .then(data => {
+        repo = data.repo || repo;
+        items = data.items || [];
+        document.getElementById("s-total").textContent = items.length;
+        document.getElementById("s-dsa").textContent = items.filter(i => i.track === "dsa").length;
+        document.getElementById("s-backend").textContent = items.filter(i => i.track === "backend").length;
+        document.getElementById("s-sd").textContent = items.filter(i => i.track === "system-design").length;
+        render();
+      })
+      .catch(() => {
+        document.getElementById("rows").innerHTML = '<tr><td colspan="6" class="empty">Could not load data.json</td></tr>';
+      });
+
+    ["f-track", "f-diff", "f-search"].forEach(id => document.getElementById(id).addEventListener("input", render));
+  </script>
+</body>
+</html>
