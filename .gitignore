@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / Static site
+node_modules/
+site/dist/
+
+# C++ / Go binaries
+*.out
+*.exe
+bin/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.env
